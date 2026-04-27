@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>56-Day Fitness Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #1a56db;
+    --blue-light: #e8f0fe;
+    --blue-mid: #c7d9fb;
+    --green: #0e9f6e;
+    --green-light: #e3f9ee;
+    --orange: #ff5a1f;
+    --orange-light: #fff0eb;
+    --bg: #f7f8fc;
+    --card: #ffffff;
+    --border: #e2e5ee;
+    --text: #1a1d2e;
+    --muted: #6b7280;
+    --row-alt: #f9fafc;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--blue);
+    color: white;
+    padding: 2rem 2rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(26,86,219,0.18);
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin-top: 0.25rem;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .stat strong {
+    font-size: 1.1rem;
+    font-weight: 600;
+    display: block;
+  }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.2);
+    border-radius: 99px;
+    height: 6px;
+    margin-top: 0.75rem;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: white;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .controls {
+    padding: 1rem 2rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filter-btn {
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.35rem 0.9rem;
+    border-radius: 99px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .filter-btn.active { background: var(--blue); border-color: var(--blue); color: white; }
+
+  .reset-btn {
+    margin-left: auto;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.35rem 0.9rem;
+    border-radius: 99px;
+    border: 1.5px solid #fee2e2;
+    background: transparent;
+    color: #dc2626;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .reset-btn:hover { background: #fee2e2; }
+
+  main {
+    padding: 1.5rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .week-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .week-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 0 0.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.5rem;
+  }
+
+  .day-row {
+    display: grid;
+    grid-template-columns: 44px 80px 1fr 90px 90px;
+    align-items: center;
+    gap: 0;
+    border-radius: 10px;
+    margin-bottom: 3px;
+    transition: background 0.12s;
+  }
+
+  .day-row:hover { background: var(--row-alt); }
+  .day-row.completed-both { background: #f0fdf4; }
+  .day-row.today { background: #eef3ff; }
+
+  .day-row > * {
+    padding: 0.6rem 0.5rem;
+  }
+
+  .day-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .day-date {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .day-today-pill {
+    display: inline-block;
+    background: var(--blue);
+    color: white;
+    font-size: 0.6rem;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 99px;
+    margin-left: 4px;
+    vertical-align: middle;
+    letter-spacing: 0.04em;
+  }
+
+  .day-workout {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .day-workout .tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 5px;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
+  .tag.run { background: var(--blue-light); color: var(--blue); }
+  .tag.body { background: var(--green-light); color: var(--green); }
+  .tag.cardio { background: var(--orange-light); color: var(--orange); }
+  .tag.distance { background: #fdf4ff; color: #7e22ce; }
+
+  .check-cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .checkbox {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 2px solid var(--border);
+    background: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .checkbox:hover { border-color: var(--blue); transform: scale(1.08); }
+
+  .checkbox.checked-exercise {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .checkbox.checked-diet {
+    background: var(--orange);
+    border-color: var(--orange);
+  }
+
+  .checkbox svg {
+    width: 14px;
+    height: 14px;
+    stroke: white;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .checkbox.checked-exercise svg,
+  .checkbox.checked-diet svg {
+    opacity: 1;
+  }
+
+  .col-header {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    padding: 0.5rem;
+  }
+
+  .table-header {
+    display: grid;
+    grid-template-columns: 44px 80px 1fr 90px 90px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 0.25rem;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+    padding-top: 0.25rem;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    main { padding: 1rem; }
+    header { padding: 1.25rem 1rem 1rem; }
+    .controls { padding: 0.75rem 1rem; }
+    .day-row, .table-header {
+      grid-template-columns: 36px 64px 1fr 60px 60px;
+    }
+    .col-header { font-size: 0.62rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>56-Day Fitness Tracker</h1>
+  <p>Starting April 27, 2026 — check off workouts and diet each day</p>
+  <div class="stats-bar">
+    <div class="stat"><strong id="stat-done">0</strong>days done</div>
+    <div class="stat"><strong id="stat-ex">0</strong>workouts</div>
+    <div class="stat"><strong id="stat-diet">0</strong>diet days</div>
+    <div class="stat"><strong id="stat-pct">0%</strong>complete</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</header>
+
+<div class="controls">
+  <button class="filter-btn active" onclick="setFilter('all', this)">All days</button>
+  <button class="filter-btn" onclick="setFilter('incomplete', this)">Incomplete</button>
+  <button class="filter-btn" onclick="setFilter('done', this)">Completed</button>
+  <button class="filter-btn" onclick="setFilter('today', this)">Today</button>
+  <button class="reset-btn" onclick="resetAll()">Reset all</button>
+</div>
+
+<main>
+  <div class="table-header">
+    <div class="col-header">#</div>
+    <div class="col-header">Date</div>
+    <div class="col-header" style="text-align:left; padding-left:0.5rem;">Workout</div>
+    <div class="col-header">Exercise</div>
+    <div class="col-header">Diet</div>
+  </div>
+  <div id="tracker-rows"></div>
+</main>
+
+<script>
+const DAYS = [
+  "Full Body Wkout – Core",
+  "Run (15 min)",
+  "Full Body Wkout",
+  "Run (20 min)",
+  "Run",
+  "Alt Cardio",
+  "Run (20 min)",
+  "Full Body",
+  "Run (25 min)",
+  "Full Body",
+  "Run 25",
+  "Full Body",
+  "Alt Cardio",
+  "Run (25 min)",
+  "Full Body",
+  "Run (25 min)",
+  "Full Body",
+  "Run (25 min)",
+  "Alt Cardio",
+  "Run (25 min) – Technical: Focus on The Column",
+  "Run 5K Distance",
+  "Full Body",
+  "Free Run 25 min",
+  "Full Body",
+  "Fartlek Run (10 min warm up; 5 surges 30sec fast / 60sec slow; 10 cool down)",
+  "Alt Cardio",
+  "Run (25 min) Technical – The Swing (arms)",
+  "Distance Run 6K",
+  "Full Body",
+  "Run (30 min)",
+  "Full Body",
+  "Strong Finish Run (20 min at level 4–6 / last 5 min at 7–8)",
+  "Alt Cardio",
+  "Technical Run – The Landing 25 min",
+  "Distance 7K",
+  "Full Body",
+  "Run (35 min)",
+  "Full Body",
+  "Fartlek Run 30 min (10 slow, 5 surges 60 sec, 10 cool down)",
+  "Alt Cardio",
+  "Tech Run 25 min – The Pick Up",
+  "Distance Run 8K",
+  "Full Body",
+  "Free Run 40 min",
+  "Full Body",
+  "Strong Finish Run 30 min (25 at level 4–6 then 5 fast)",
+  "Alt Cardio",
+  "Tech Run – The Lean 25 min",
+  "Distance Run 9K",
+  "Full Body – Stretch/Core",
+  "Free Run 35",
+  "Full Body",
+  "Finish Strong 30 min/10 fast",
+  "Alt Cardio",
+  "Full Body",
+  "Distance 10K",
+];
+
+const START = new Date(2026, 3, 27);
+const TODAY = new Date();
+TODAY.setHours(0,0,0,0);
+
+function isoDate(d) { return d.toISOString().split('T')[0]; }
+function startDate(i) {
+  const d = new Date(START);
+  d.setDate(d.getDate() + i);
+  return d;
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function getTag(w) {
+  const wl = w.toLowerCase();
+  if (wl.includes('alt cardio')) return {cls:'cardio', label:'Cardio'};
+  if (wl.includes('distance') || wl.includes('5k') || wl.includes('6k') || wl.includes('7k') || wl.includes('8k') || wl.includes('9k') || wl.includes('10k')) return {cls:'distance', label:'Distance'};
+  if (wl.includes('run') || wl.includes('fartlek') || wl.includes('tech') || wl.includes('finish strong')) return {cls:'run', label:'Run'};
+  if (wl.includes('full body') || wl.includes('wkout') || wl.includes('core') || wl.includes('stretch')) return {cls:'body', label:'Strength'};
+  return null;
+}
+
+const STORAGE_KEY = 'fitness56_v1';
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+function save(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+let state = load();
+let currentFilter = 'all';
+
+function checkSVG() {
+  return `<svg viewBox="0 0 16 16"><polyline points="2.5,8.5 6.5,12.5 13.5,4.5"/></svg>`;
+}
+
+function toggleCheck(day, type) {
+  const key = `${day}-${type}`;
+  state[key] = !state[key];
+  save(state);
+  renderRows();
+  updateStats();
+}
+
+function updateStats() {
+  let ex = 0, diet = 0, both = 0;
+  for (let i = 0; i < 56; i++) {
+    const e = !!state[`${i}-ex`];
+    const d = !!state[`${i}-diet`];
+    if (e) ex++;
+    if (d) diet++;
+    if (e && d) both++;
+  }
+  document.getElementById('stat-done').textContent = both;
+  document.getElementById('stat-ex').textContent = ex;
+  document.getElementById('stat-diet').textContent = diet;
+  const pct = Math.round((ex + diet) / (56 * 2) * 100);
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function renderRows() {
+  const container = document.getElementById('tracker-rows');
+  const todayStr = isoDate(TODAY);
+  let html = '';
+  let weekDays = [];
+  let weekNum = 0;
+
+  function flushWeek() {
+    if (!weekDays.length) return;
+    html += `<div class="week-group"><div class="week-label">Week ${weekNum}</div>`;
+    weekDays.forEach(d => { html += d; });
+    html += `</div>`;
+    weekDays = [];
+  }
+
+  for (let i = 0; i < 56; i++) {
+    const d = startDate(i);
+    const dStr = isoDate(d);
+    const isToday = dStr === todayStr;
+    const exChecked = !!state[`${i}-ex`];
+    const dietChecked = !!state[`${i}-diet`];
+    const bothDone = exChecked && dietChecked;
+    const tag = getTag(DAYS[i]);
+
+    if (i % 7 === 0) { flushWeek(); weekNum++; }
+
+    let rowClass = 'day-row';
+    if (bothDone) rowClass += ' completed-both';
+    if (isToday) rowClass += ' today';
+
+    let hidden = false;
+    if (currentFilter === 'incomplete' && bothDone) hidden = true;
+    if (currentFilter === 'done' && !bothDone) hidden = true;
+    if (currentFilter === 'today' && !isToday) hidden = true;
+
+    const tagHtml = tag ? `<span class="tag ${tag.cls}">${tag.label}</span>` : '';
+    const todayPill = isToday ? `<span class="day-today-pill">TODAY</span>` : '';
+
+    weekDays.push(`
+      <div class="${rowClass}" style="${hidden ? 'display:none' : ''}">
+        <div class="day-num">${i + 1}</div>
+        <div class="day-date">${formatDate(d)}${todayPill}</div>
+        <div class="day-workout">${tagHtml}${DAYS[i]}</div>
+        <div class="check-cell">
+          <div class="checkbox ${exChecked ? 'checked-exercise' : ''}" onclick="toggleCheck(${i},'ex')" title="Mark exercise complete">
+            ${checkSVG()}
+          </div>
+        </div>
+        <div class="check-cell">
+          <div class="checkbox ${dietChecked ? 'checked-diet' : ''}" onclick="toggleCheck(${i},'diet')" title="Mark diet complete">
+            ${checkSVG()}
+          </div>
+        </div>
+      </div>
+    `);
+  }
+  flushWeek();
+  container.innerHTML = html;
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRows();
+}
+
+function resetAll() {
+  if (!confirm('Reset all checkboxes? This cannot be undone.')) return;
+  state = {};
+  save(state);
+  renderRows();
+  updateStats();
+}
+
+renderRows();
+updateStats();
+
+if (currentFilter === 'all') {
+  const todayStr = isoDate(TODAY);
+  for (let i = 0; i < 56; i++) {
+    const d = startDate(i);
+    if (isoDate(d) === todayStr) {
+      setTimeout(() => {
+        const rows = document.querySelectorAll('.day-row');
+        if (rows[i]) rows[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 200);
+      break;
+    }
+  }
+}
+</script>
+</body>
+</html>
